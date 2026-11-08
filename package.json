@@ -1,7 +1,7 @@
 {
     "name": "pyright-root",
     "private": true,
-    "packageManager": "pnpm@11.21.0",
+    "packageManager": "pnpm@12.18.0",
     "scripts": {
         "installPinnedPackageManager": "node ./build/installPinnedPackageManager.js",
         "test": "pnpm --dir packages/pyright-internal test",
@@ -50,7 +50,7 @@
         "jsonc-parser": "^3.3.1",
         "npm-check-updates": "^19.6.3",
         "p-queue": "^6.6.2",
-        "pnpm": "12.9.1",
+        "pnpm": "12.30.1",
         "prettier": "2.8.8",
         "syncpack": "~15.3.1",
         "throw-expression": "^2.0.1",
