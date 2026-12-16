@@ -7,6 +7,8 @@ docstubs
 site
 
 *.json
+.github/workflows/*.lock.yml
+docs/typecheck-benchmark/history/**
 
 # ignore markdown files that we haven't really touched to avoid unnecessary upstream conflicts
 docs/configuration/*.md
