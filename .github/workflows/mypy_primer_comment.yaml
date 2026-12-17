@@ -5,8 +5,9 @@ name: Comment with mypy_primer diff
 
 permissions:
   contents: read
-  actions: read
-  pull-requests: write
+  # from upstream
+  actions: read # zizmor: ignore[undocumented-permissions]
+  pull-requests: write # zizmor: ignore[excessive-permissions]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
