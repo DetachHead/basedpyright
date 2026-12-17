@@ -40,39 +40,6 @@ export function createDiagnostics(context: Context) {
         return addDiagnosticWithSuppressionCheck('information', message, node, range);
     }
 
-    function addUnreachableCode(node: ParseNode, reachability: Reachability, textRange: TextRange) {
-        if (reachability === Reachability.Reachable) {
-            return;
-        }
-
-        if (!isDiagnosticSuppressedForNode(node)) {
-            const fileInfo = nodeInfo.getFileInfo(node);
-            const reportTypeReachability = fileInfo.diagnosticRuleSet.enableReachabilityAnalysis;
-
-            if (
-                reachability === Reachability.UnreachableStructural ||
-                reachability === Reachability.UnreachableStaticCondition ||
-                reportTypeReachability
-            ) {
-                fileInfo.diagnosticSink.addUnreachableCodeWithTextRange(
-                    reachability === Reachability.UnreachableStructural
-                        ? LocMessage.unreachableCodeStructure()
-                        : reachability === Reachability.UnreachableStaticCondition
-                        ? LocMessage.unreachableCodeCondition()
-                        : LocMessage.unreachableCodeType(),
-                    textRange
-                );
-            }
-        }
-    }
-
-    function addDeprecated(message: string, node: ParseNode) {
-        if (!isDiagnosticSuppressedForNode(node)) {
-            const fileInfo = nodeInfo.getFileInfo(node);
-            fileInfo.diagnosticSink.addDeprecatedWithTextRange(message, node);
-        }
-    }
-
     function addDiagnosticWithSuppressionCheck(
         diagLevel: DiagnosticLevel,
         message: string,
@@ -251,8 +218,6 @@ export function createDiagnostics(context: Context) {
 
     return {
         addInformation,
-        addUnreachableCode,
-        addDeprecated,
         canSkipDiagnosticForNode,
         addDiagnostic,
         addDiagnosticForTextRange,

@@ -17,9 +17,7 @@ import {
     ConfigurationItem,
     DidChangeWorkspaceFoldersNotification,
     DidCloseTextDocumentNotification,
-    DiagnosticSeverity,
     DocumentDiagnosticRequest,
-    DiagnosticSeverity,
     DidChangeTextDocumentNotification,
     DocumentOnTypeFormattingRequest,
     InitializedNotification,
@@ -28,6 +26,7 @@ import {
     SymbolKind,
     UnregistrationRequest,
     WillRenameFilesRequest,
+    DiagnosticSeverity,
 } from 'vscode-languageserver';
 
 import { convertOffsetToPosition } from '../common/positionUtils';

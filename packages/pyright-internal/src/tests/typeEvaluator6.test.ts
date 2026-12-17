@@ -144,7 +144,7 @@ test('OverloadCall12', () => {
 
 test('OverloadCall13', () => {
     const analysisResults = TestUtils.typeAnalyzeSampleFiles(['overloadCall13.py']);
-    TestUtils.validateResults(analysisResults, 12, 0, 11, undefined, 0);
+    TestUtils.validateResults(analysisResults, 12, 0, 11, 0);
     // Both Never calls and the previously unreachable Unknown fallbacks must be analyzed.
     assert.deepStrictEqual(
         analysisResults[0].infos.map((diagnostic) => diagnostic.message),
@@ -829,7 +829,7 @@ test('MatchClass9', () => {
     configOptions.defaultPythonVersion = pythonVersion3_10;
     configOptions.diagnosticRuleSet.reportUnnecessaryComparison = 'error';
     const analysisResults = TestUtils.typeAnalyzeSampleFiles(['matchClass9.py'], configOptions);
-    TestUtils.validateResults(analysisResults, 0, 0, undefined, undefined, 0);
+    TestUtils.validateResults(analysisResults, 0, 0, undefined, 0);
 });
 
 test('MatchClass10', () => {
@@ -847,7 +847,7 @@ test('MatchClass11', () => {
     configOptions.defaultPythonVersion = pythonVersion3_10;
     configOptions.diagnosticRuleSet.reportUnnecessaryComparison = 'error';
     const analysisResults = TestUtils.typeAnalyzeSampleFiles(['matchClass11.py'], configOptions);
-    TestUtils.validateResults(analysisResults, 4, 0, undefined, undefined, 0);
+    TestUtils.validateResults(analysisResults, 4, 0, undefined, 0);
     analysisResults[0].errors.forEach((diag) => assert.strictEqual(diag.getRule(), DiagnosticRule.reportArgumentType));
 });
 
@@ -857,7 +857,7 @@ test('MatchClass12', () => {
     configOptions.defaultPythonVersion = pythonVersion3_10;
     configOptions.diagnosticRuleSet.reportUnnecessaryComparison = 'error';
     const analysisResults = TestUtils.typeAnalyzeSampleFiles(['matchClass12.py'], configOptions);
-    TestUtils.validateResults(analysisResults, 7, 0, undefined, undefined, 0);
+    TestUtils.validateResults(analysisResults, 7, 0, undefined, 0);
     analysisResults[0].errors.forEach((diag) =>
         assert.strictEqual(diag.getRule(), DiagnosticRule.reportGeneralTypeIssues)
     );

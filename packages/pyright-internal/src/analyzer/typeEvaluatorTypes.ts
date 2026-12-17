@@ -58,6 +58,7 @@ import {
 } from './types';
 import { ApplyTypeVarOptions, ClassMember, InferenceContext, MemberAccessFlags } from './typeUtils';
 import { DeprecatedForm } from './deprecatedSymbols';
+import { MatchArgsToParamsResult } from './typeEvaluator/internals';
 
 export { maxSubtypesForInferredType } from './types';
 
@@ -695,30 +696,6 @@ export const enum AssignTypeFlags {
      * `class Foo(Any):`
      * doesn't allow you to be assigned to another type. */
     DisallowSrcDerivedFromAny = 1 << 23,
-}
-
-export interface MatchArgsToParamsResult {
-    overload: FunctionType;
-    overloadIndex: number;
-
-    argumentErrors: boolean;
-    isTypeIncomplete: boolean;
-    argParams: ValidateArgTypeParams[];
-    activeParam?: FunctionParam | undefined;
-    paramSpecTarget?: ParamSpecType | undefined;
-    paramSpecArgList?: Arg[] | undefined;
-
-    // Was there an unpacked argument of unknown length?
-    unpackedArgOfUnknownLength?: boolean;
-
-    // Did that unpacked argument map to a variadic parameter?
-    unpackedArgMapsToVariadic?: boolean;
-
-    // A score that indicates how well the overload matches with
-    // supplied arguments. Used to pick the "best" for purposes
-    // of error reporting when no matches are found. The higher
-    // the score, the worse the match.
-    argumentMatchScore: number;
 }
 
 export interface MatchCallArgsToParams {

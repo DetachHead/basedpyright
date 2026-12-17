@@ -1001,7 +1001,7 @@ test('UnusedVariable2', () => {
     const sampleLines = TestUtils.readSampleFile('unusedVariable2.py').split(/\r?\n/);
 
     const validateUnusedNames = (analysisResults: TestUtils.FileAnalysisResult[]) => {
-        const unusedNames = analysisResults[0].unusedCodes.map((diagnostic) => {
+        const unusedNames = analysisResults[0].hints.map((diagnostic) => {
             assert.strictEqual(diagnostic.range.start.line, diagnostic.range.end.line);
             const line = sampleLines[diagnostic.range.start.line];
             return line.slice(diagnostic.range.start.character, diagnostic.range.end.character);

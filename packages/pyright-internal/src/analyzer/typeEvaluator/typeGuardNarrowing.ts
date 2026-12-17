@@ -193,7 +193,12 @@ export interface IsInstanceClassTypeInfo {
 
 export interface IsInstanceCallNarrowingContext {
     getTypeOfExpression: (expression: ExpressionNode, flags?: EvalFlags) => { type: Type; isIncomplete?: boolean };
-    getIsInstanceClassTypes: (argType: Type, argExpr: ExpressionNode) => IsInstanceClassTypeInfo | undefined;
+    getIsInstanceClassTypes: (
+        argType: Type,
+        typeToNarrow: Type,
+        argExpr: ExpressionNode,
+        strictGenericNarrowing: boolean
+    ) => IsInstanceClassTypeInfo | undefined;
     isMatchingExpressionOrWalrusRhs: (reference: ExpressionNode, expression: ExpressionNode) => boolean;
 }
 
@@ -510,7 +515,8 @@ export function getIsInstanceCallNarrowingInfo(
     ctx: IsInstanceCallNarrowingContext,
     reference: ExpressionNode,
     testExpression: ExpressionNode,
-    isPositiveTest: boolean
+    isPositiveTest: boolean,
+    strictGenericNarrowing: boolean
 ): IsInstanceCallNarrowingInfo | undefined {
     if (testExpression.nodeType !== ParseNodeType.Call || testExpression.d.args.length !== 2) {
         return undefined;
@@ -531,7 +537,12 @@ export function getIsInstanceCallNarrowingInfo(
 
     const isInstanceCheck = FunctionType.isBuiltIn(callType, 'isinstance');
     const arg1TypeResult = ctx.getTypeOfExpression(arg1Expr, EvalFlags.IsInstanceArgDefaults);
-    const classTypeInfo = ctx.getIsInstanceClassTypes(arg1TypeResult.type, arg1Expr);
+    const classTypeInfo = ctx.getIsInstanceClassTypes(
+        arg1TypeResult.type,
+        ctx.getTypeOfExpression(arg0Expr).type,
+        arg1Expr,
+        strictGenericNarrowing
+    );
     const isIncomplete = !!callTypeResult.isIncomplete || !!arg1TypeResult.isIncomplete;
 
     if (classTypeInfo) {
@@ -1086,6 +1097,23 @@ export function getIsInstanceClassTypes(
                 doForEachSubtype(type, (subtype) => {
                     if (isInstantiableClass(subtype) && ClassType.isBuiltIn(subtype, 'Callable')) {
                         subtypes.push(convertToInstantiable(getUnknownTypeForCallable()));
+                    } else if (
+                        TypeBase.isInstance(subtype) &&
+                        isClass(subtype) &&
+                        ClassType.isBuiltIn(subtype, 'type') &&
+                        subtype.priv.typeArgs &&
+                        subtype.priv.typeArgs.length > 0
+                    ) {
+                        const typeArg = subtype.priv.typeArgs[0];
+                        if (isAnyOrUnknown(typeArg)) {
+                            foundNonClassType = true;
+                            return;
+                        }
+                        if (isInstantiableClass(typeArg)) {
+                            subtypes.push(ClassType.cloneIncludeSubclasses(typeArg));
+                        } else if (isClassInstance(typeArg)) {
+                            subtypes.push(ClassType.cloneAsInstantiable(typeArg));
+                        }
                     } else {
                         subtypes.push(subtype);
                     }
@@ -1094,27 +1122,6 @@ export function getIsInstanceClassTypes(
                 subtypes.push(type);
             }
             for (let subtype of subtypes) {
-                if (isClass(subtype)) {
-                    subtype = specializeWithUnknownTypeArgs(subtype, evaluator.getTupleClassType());
-
-                    if (isInstantiableClass(subtype) && ClassType.isBuiltIn(subtype, 'Callable')) {
-                        subtype = convertToInstantiable(getUnknownTypeForCallable());
-                    } else if (TypeBase.isInstance(subtype) && ClassType.isBuiltIn(subtype, 'type')) {
-                        if (subtype.priv.typeArgs && subtype.priv.typeArgs.length > 0) {
-                            const typeArg = subtype.priv.typeArgs[0];
-                            if (isAnyOrUnknown(typeArg)) {
-                                foundNonClassType = true;
-                                return;
-                            }
-                            if (isInstantiableClass(typeArg)) {
-                                subtype = ClassType.cloneIncludeSubclasses(typeArg);
-                            } else if (isClassInstance(typeArg)) {
-                                subtype = ClassType.cloneAsInstantiable(typeArg);
-                            }
-                        }
-                    }
-                }
-
                 let classType: ClassType | TypeVarType | FunctionType;
                 if (isInstantiableClass(subtype)) {
                     // If this is a reference to a class that has type promotions (e.g.

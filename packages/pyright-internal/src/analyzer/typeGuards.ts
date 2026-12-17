@@ -223,7 +223,8 @@ function getIsInstanceCallNarrowingContext(
 ): TypeEvaluatorNarrowing.IsInstanceCallNarrowingContext {
     return {
         getTypeOfExpression: (expression, flags) => evaluator.getTypeOfExpression(expression, flags),
-        getIsInstanceClassTypes: (argType, argExpr) => getIsInstanceClassTypes(evaluator, argType, argExpr),
+        getIsInstanceClassTypes: (argType, typeToNarrow, argExpr, strictGenericNarrowing) =>
+            getIsInstanceClassTypes(evaluator, argType, typeToNarrow, argExpr, strictGenericNarrowing),
         isMatchingExpressionOrWalrusRhs: (reference, expression) =>
             isMatchingExpressionOrWalrusRhs(evaluator, reference, expression),
     };
@@ -577,7 +578,8 @@ export function getTypeNarrowingCallback(
             getIsInstanceCallNarrowingContext(evaluator),
             reference,
             testExpression,
-            isPositiveTest
+            isPositiveTest,
+            nodeInfo.getFileInfo(testExpression).diagnosticRuleSet.strictGenericNarrowing
         );
         if (isInstanceInfo) {
             if (isInstanceInfo.kind === 'narrow') {
@@ -1075,9 +1077,17 @@ function narrowTypeForIsEllipsis(evaluator: TypeEvaluator, node: ExpressionNode,
 export function getIsInstanceClassTypes(
     evaluator: TypeEvaluator,
     argType: Type,
-    argExpr: ExpressionNode
+    typeToNarrow: Type,
+    argExpr: ExpressionNode,
+    strictGenericNarrowing: boolean
 ): IsInstanceClassTypeInfo | undefined {
-    return TypeEvaluatorNarrowing.getIsInstanceClassTypes(evaluator, argType, argExpr);
+    return TypeEvaluatorNarrowing.getIsInstanceClassTypes(
+        evaluator,
+        argType,
+        argExpr,
+        typeToNarrow,
+        strictGenericNarrowing
+    );
 }
 
 export function narrowTypeForInstanceOrSubclass(

@@ -117,7 +117,8 @@ type ConfigOptionsArg = ConfigOptions | ((serviceProvider: ServiceProvider) => C
 
 const createProgram = (
     configOptions: ConfigOptionsArg = new ConfigOptions(Uri.empty()),
-    console?: ConsoleInterface
+    console?: ConsoleInterface,
+    observer?: SampleAnalysisObserver
 ) => {
     const tempFile = new RealTempFile();
     const fs = createFromRealFileSystem(tempFile);
@@ -147,7 +148,7 @@ export function typeAnalyzeSampleFiles(
     console?: ConsoleInterface,
     observer?: SampleAnalysisObserver
 ): FileAnalysisResult[] {
-    const program = createProgram(configOptions, console);
+    const program = createProgram(configOptions, console, observer);
     const fileUris = fileNames.map((name) => UriEx.file(resolveSampleFilePath(name)));
     program.setTrackedFiles(fileUris);
 
@@ -161,7 +162,7 @@ export function typeAnalyzeSampleFiles(
 
     try {
         const results = getAnalysisResults(program, fileUris, program.configOptions);
-        observer?.onComplete(program, fileUris, configOptions);
+        observer?.onComplete(program, fileUris, program.configOptions);
         return results;
     } finally {
         program.dispose();

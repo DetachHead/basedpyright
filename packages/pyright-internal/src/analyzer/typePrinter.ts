@@ -634,7 +634,8 @@ function printTypeInternal(
                         returnTypeCallback,
                         uniqueNameMap,
                         recursionTypes,
-                        recursionCount
+                        recursionCount,
+                        importTracker
                     );
                 }
                 const candidates = type.priv.candidates.map((candidate) =>
@@ -644,7 +645,8 @@ function printTypeInternal(
                         returnTypeCallback,
                         uniqueNameMap,
                         recursionTypes,
-                        recursionCount
+                        recursionCount,
+                        importTracker
                     )
                 );
                 const implicit = type.priv.uncertaintyKind === TypeCategory.Unknown ? '; Unknown' : '';

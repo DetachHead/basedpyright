@@ -218,7 +218,6 @@ import {
     FunctionTypeResult,
     MapSubtypesOptions,
     MemberAccessDeprecationInfo,
-    MatchArgsToParamsResult,
     MatchCallArgsToParams,
     PrefetchedTypes,
     PrintTypeOptions,
@@ -2496,14 +2495,6 @@ export function createTypeEvaluator(
 
     function addInformation(message: string, node: ParseNode, range?: TextRange) {
         return diagnostics.addInformation(message, node, range);
-    }
-
-    function addUnreachableCode(node: ParseNode, reachability: Reachability, textRange: TextRange) {
-        return diagnostics.addUnreachableCode(node, reachability, textRange);
-    }
-
-    function addDeprecated(message: string, node: ParseNode) {
-        return diagnostics.addDeprecated(message, node);
     }
 
     // This function is similar to isDiagnosticSuppressedForNode except that it
@@ -8805,7 +8796,7 @@ export function createTypeEvaluator(
      */
     const typesOverlap = (leftType: Type, rightType: Type, assumeIsOperator: boolean, checkEq: boolean) => {
         return expressionEvaluation.typesOverlap(leftType, rightType, assumeIsOperator, checkEq);
-    }
+    };
 
     // Matches the arguments passed to a function to the corresponding parameters in that
     // function. This matching is done based on positions and keywords. Type evaluation and
@@ -11809,7 +11800,7 @@ export function createTypeEvaluator(
         ignoreEmptyContainers: boolean
     ) {
         return evaluatorCore.reportPossibleUnknownAssignment(
-            diagLevel,
+            ruleset,
             rule,
             target,
             type,
@@ -18800,8 +18791,8 @@ export function createTypeEvaluator(
     // be compared with an == or != operator. The functional also supports
     // a special variant that can be used for the "is" and "is not" operator.
     // This variant can be less conservative in some cases.
-    function isTypeComparable(leftType: Type, rightType: Type, assumeIsOperator = false) {
-        return evaluatorCore.isTypeComparable(leftType, rightType, assumeIsOperator);
+    function isTypeComparable(leftType: Type, rightType: Type, assumeIsOperator: boolean, checkEq: boolean) {
+        return evaluatorCore.isTypeComparable(leftType, rightType, assumeIsOperator, checkEq);
     }
 
     function assignToUnionType(
@@ -19369,6 +19360,7 @@ export function createTypeEvaluator(
         stripTypeGuard,
         useSpeculativeMode,
         validateCallArgs,
+        isTypeComparable,
         maxSingleOverloadArgTypeExpansionCount,
     });
 

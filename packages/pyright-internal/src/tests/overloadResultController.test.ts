@@ -674,8 +674,15 @@ test.each([false, true])('AutomaticOverloadResult public consumers and reentry q
                 test.program,
                 test.uri,
                 position(offset),
-                { format: 'markdown', snippet: false, lazyEdit: false },
-                CancellationToken.None
+                {
+                    format: 'markdown',
+                    snippet: false,
+                    lazyEdit: false,
+                    checkDeprecatedWhenResolving: false,
+                    useTypingExtensions: false,
+                },
+                CancellationToken.None,
+                false
             );
             const completions = provider.getCompletions();
             for (const label of labels) {

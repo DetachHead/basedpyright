@@ -1430,7 +1430,7 @@ export function getCodeFlowEngine(
                 return false;
             }
 
-            if (current.flags & (FlowFlags.UnreachableStructural | FlowFlags.UnreachableStaticCondition)) {
+            if (current.flags & FlowFlags.Unreachable) {
                 continue;
             }
 

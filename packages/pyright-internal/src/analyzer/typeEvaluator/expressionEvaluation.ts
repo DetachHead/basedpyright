@@ -2663,6 +2663,7 @@ export function createExpressionEvaluation(context: Context) {
         getTypeOfRevealLocals,
         getTypeOfSuperCall,
         evaluateCastCall,
+        typesOverlap,
         getTypeOfConstant,
         getTypeOfMagicMethodCall,
         getTypeOfYield,

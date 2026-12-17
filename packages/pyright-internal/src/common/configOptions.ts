@@ -1651,7 +1651,6 @@ export class ConfigOptions {
         }
 
         if (configObj.useDefaultExcludes !== undefined) {
-            unusedConfigKeys.delete('useDefaultExcludes');
             if (typeof configObj.useDefaultExcludes === 'boolean') {
                 this.useDefaultExcludes = configObj.useDefaultExcludes;
             } else {
@@ -1899,7 +1898,6 @@ export class ConfigOptions {
 
         // Read the "maxCodeComplexity" setting.
         if (configObj.maxCodeComplexity !== undefined) {
-            unusedConfigKeys.delete('maxCodeComplexity');
             if (!Number.isInteger(configObj.maxCodeComplexity) || configObj.maxCodeComplexity < 768) {
                 console.error(`Config "maxCodeComplexity" field must be an integer greater than or equal to 768.`);
             } else {

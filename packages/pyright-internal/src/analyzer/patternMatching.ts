@@ -1592,7 +1592,12 @@ function narrowTypeBasedOnValuePattern(
                             }
 
                             if (
-                                !evaluator.isTypeComparable(valueSubtypeExpanded, subjectSubtypeExpanded) &&
+                                !evaluator.isTypeComparable(
+                                    valueSubtypeExpanded,
+                                    subjectSubtypeExpanded,
+                                    false,
+                                    true
+                                ) &&
                                 isClassInstance(subjectSubtypeExpanded) &&
                                 (ClassType.isBuiltIn(subjectSubtypeExpanded) || !hasCustomEq(subjectSubtypeExpanded))
                             ) {
