@@ -3,7 +3,10 @@
 # a summary comment in the PR.
 name: Comment with mypy_primer diff
 
-permissions: {}
+permissions:
+  contents: read
+  actions: read
+  pull-requests: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -16,11 +19,6 @@ on:
       - Run mypy_primer on PR
     types:
       - completed
-
-permissions:
-  contents: read
-  actions: read
-  pull-requests: write
 
 jobs:
   comment:
