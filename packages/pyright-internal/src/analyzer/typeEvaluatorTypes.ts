@@ -48,7 +48,6 @@ import {
     FunctionParam,
     FunctionType,
     OverloadedType,
-    ParamSpecType,
     TupleTypeArg,
     Type,
     TypeCondition,

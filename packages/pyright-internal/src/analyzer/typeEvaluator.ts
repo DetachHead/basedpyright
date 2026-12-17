@@ -18,7 +18,7 @@ import { CancellationToken } from 'vscode-languageserver';
 
 import { invalidateTypeCacheIfCanceled, throwIfCancellationRequested } from '../common/cancellationUtils';
 import { appendArray } from '../common/collectionUtils';
-import { DiagnosticRuleSet, DiagnosticLevel } from '../common/configOptions';
+import { DiagnosticRuleSet } from '../common/configOptions';
 import { ConsoleInterface } from '../common/console';
 import { isThenable } from '../common/core';
 import { assert, assertNever, fail } from '../common/debug';
@@ -379,7 +379,6 @@ import {
     OverloadSelectionBudget,
 } from './overloadResultSelector';
 import { Commands } from '../commands/commands';
-import { moduleIsInList } from './pythonPathUtils';
 import { deprecatedAliases, DeprecatedForm, deprecatedSpecialForms } from './deprecatedSymbols';
 
 // This table contains the names of several types that

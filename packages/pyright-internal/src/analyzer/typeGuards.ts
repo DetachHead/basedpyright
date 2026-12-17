@@ -83,7 +83,6 @@ import {
     makeTypeVarsFree,
     mapSubtypes,
     MemberAccessFlags,
-    shouldUseVarianceForSpecialization,
     synthesizeTypeVarForSelfCls,
     transformPossibleRecursiveTypeAlias,
 } from './typeUtils';

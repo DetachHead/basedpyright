@@ -10,7 +10,6 @@ import { DiagnosticLevel } from '../../common/configOptions';
 import { DiagnosticRule } from '../../common/diagnosticRules';
 import { convertOffsetsToRange } from '../../common/positionUtils';
 import { TextRange } from '../../common/textRange';
-import { LocMessage } from '../../localization/localize';
 import { ParseNode } from '../../parser/parseNodes';
 import { AnalyzerFileInfo } from '../analyzerFileInfo';
 import * as AnalyzerNodeInfo from '../analyzerNodeInfo';
@@ -18,7 +17,7 @@ import { getFunctionInfoFromDecorators } from '../decorators';
 import * as ParseTreeUtils from '../parseTreeUtils';
 import { SpeculativeTypeTracker } from '../typeCacheUtils';
 import { EvaluatorOptions, SuppressedNodeStackEntry } from '../typeEvaluator/internals';
-import { PrintTypeOptions, Reachability, TypeEvaluator } from '../typeEvaluatorTypes';
+import { PrintTypeOptions, TypeEvaluator } from '../typeEvaluatorTypes';
 import { FunctionTypeFlags, Type } from '../types';
 
 interface Context {

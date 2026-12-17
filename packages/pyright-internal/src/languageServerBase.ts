@@ -1299,7 +1299,13 @@ export abstract class LanguageServerBase implements LanguageServerInterface, Dis
         }
 
         return workspace.service.run((program) => {
-            return new CallHierarchyProvider(program, uri, params.item.selectionRange.start, token, this).getIncomingCalls();
+            return new CallHierarchyProvider(
+                program,
+                uri,
+                params.item.selectionRange.start,
+                token,
+                this
+            ).getIncomingCalls();
         }, token);
     }
 
@@ -1315,7 +1321,13 @@ export abstract class LanguageServerBase implements LanguageServerInterface, Dis
         }
 
         return workspace.service.run((program) => {
-            return new CallHierarchyProvider(program, uri, params.item.selectionRange.start, token, this).getOutgoingCalls();
+            return new CallHierarchyProvider(
+                program,
+                uri,
+                params.item.selectionRange.start,
+                token,
+                this
+            ).getOutgoingCalls();
         }, token);
     }
 
@@ -2115,22 +2127,6 @@ export abstract class LanguageServerBase implements LanguageServerInterface, Dis
         this.dynamicFeatures.add(feature);
     }
 
-    private _completeWorkspaceDiagnostics(
-        expectedResolve: ((value: WorkspaceDiagnosticReport) => void) | undefined = this._workspaceDiagnosticsResolve
-    ) {
-        if (!expectedResolve || this._workspaceDiagnosticsResolve !== expectedResolve) {
-            return;
-        }
-
-        this._workspaceDiagnosticsResolve = undefined;
-        this._workspaceDiagnosticsCancellationDisposable?.dispose();
-        this._workspaceDiagnosticsCancellationDisposable = undefined;
-        this._workspaceDiagnosticsReporter = undefined;
-        this._workspaceDiagnosticsProgressReporter?.end();
-        this._workspaceDiagnosticsProgressReporter = undefined;
-        expectedResolve({ items: [] });
-    }
-
     protected convertLspUriStringToUri(uri: string, cellIndex?: number) {
         const parsedUri = Uri.parse(uri, this.serverOptions.serviceProvider);
         let result;
@@ -2158,6 +2154,22 @@ export abstract class LanguageServerBase implements LanguageServerInterface, Dis
             return result;
         }
         return result.withFragment(cellIndex.toString());
+    }
+
+    private _completeWorkspaceDiagnostics(
+        expectedResolve: ((value: WorkspaceDiagnosticReport) => void) | undefined = this._workspaceDiagnosticsResolve
+    ) {
+        if (!expectedResolve || this._workspaceDiagnosticsResolve !== expectedResolve) {
+            return;
+        }
+
+        this._workspaceDiagnosticsResolve = undefined;
+        this._workspaceDiagnosticsCancellationDisposable?.dispose();
+        this._workspaceDiagnosticsCancellationDisposable = undefined;
+        this._workspaceDiagnosticsReporter = undefined;
+        this._workspaceDiagnosticsProgressReporter?.end();
+        this._workspaceDiagnosticsProgressReporter = undefined;
+        expectedResolve({ items: [] });
     }
 
     /**

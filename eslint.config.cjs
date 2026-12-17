@@ -8,7 +8,7 @@ const compat = new FlatCompat({
 
 module.exports = [
     {
-        ignores: ['**/dist/**', '**/out/**', '**/node_modules/**', '**/tests/fourslash/**', '**/.*'],
+        ignores: ['**/dist/**', '**/out/**', '**/node_modules/**', '**/tests/fourslash/**', '**/.*', 'site/**'],
     },
     // Share rule definitions with Pyrx without depending on its workspace.
     ...compat.extends('./.eslintrc.json'),

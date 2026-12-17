@@ -7,7 +7,7 @@
  */
 
 import { appendArray } from '../../common/collectionUtils';
-import { DiagnosticLevel, DiagnosticRuleSet } from '../../common/configOptions';
+import { DiagnosticRuleSet } from '../../common/configOptions';
 import { assert } from '../../common/debug';
 import { DiagnosticAddendum } from '../../common/diagnostic';
 import { DiagnosticRule } from '../../common/diagnosticRules';
@@ -177,7 +177,6 @@ export function createEvaluatorCore(contextDependencies: Context) {
         getTypeOfExpressionExpectingType,
         inferReturnTypeIfNecessary,
         isTypeFormClass,
-        isTypePromotionRelated,
         makeTopLevelTypeVarsConcrete,
         nodeInfo,
         printType,

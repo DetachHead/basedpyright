@@ -94,13 +94,7 @@ import { AnalyzerFileInfo } from './analyzerFileInfo';
 import * as AnalyzerNodeInfo from './analyzerNodeInfo';
 import { ConstraintSolution } from './constraintSolution';
 import { ConstraintTracker } from './constraintTracker';
-import {
-    getBoundCallMethod,
-    getBoundInitMethod,
-    getBoundNewMethod,
-    isConstructor,
-    isMethodExemptFromLsp,
-} from './constructors';
+import { getBoundCallMethod, getBoundInitMethod, getBoundNewMethod, isConstructor } from './constructors';
 import { addInheritedDataClassEntries } from './dataClasses';
 import { Declaration, DeclarationType, isAliasDeclaration, isVariableDeclaration } from './declaration';
 import { getNameNodeForDeclaration, hasTypeForDeclaration } from './declarationUtils';
