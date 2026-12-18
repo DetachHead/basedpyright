@@ -144,6 +144,7 @@ class Data(TypedDict, total=False):
     a: int
     b: str
 
+
 def read(data: Data):
     for key in ("a", "b"):
         if key in data:
