@@ -1,5 +1,9 @@
 # Requirement-First Protocol Rejection: Clean Port
 
+!!! danger "Clankerslop warning"
+
+    This documentation comes from upstream, is probably completely AI generated and not worth reading.
+
 ## Scope
 
 This worktree starts directly from upstream/main

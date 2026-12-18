@@ -1,5 +1,9 @@
 # Evaluation and state traces
 
+!!! danger "Clankerslop warning"
+
+    This documentation comes from upstream, is probably completely AI generated and not worth reading.
+
 This is **developer-only, local tooling**, not a Pyright analyzer option. It runs a
 real `Program` using an existing **unbundled CommonJS build**, instruments selected
 native functions in memory, and writes a versioned NDJSON artifact. Ordinary
@@ -11,10 +15,11 @@ Artifacts do not require Copilot, an MCP server, a heap profiler, or a network
 service. They can contain source paths, diagnostic text, and literal values;
 keep them local and treat artifacts from others as untrusted data.
 
-For agent-assisted discovery, use the thin
+<!-- fuck you -->
+<!-- For agent-assisted discovery, use the thin
 [evaluation-tracing skill](../.github/skills/evaluation-tracing/SKILL.md).
 This document is the canonical manual; the CLI and viewer also work without an
-agent or skill installation.
+agent or skill installation. -->
 
 ## Build and capture
 

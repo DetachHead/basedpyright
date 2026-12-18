@@ -1,5 +1,9 @@
 # Bounded local overload results
 
+!!! danger "Clankerslop warning"
+
+    This documentation comes from upstream, is probably completely AI generated and not worth reading.
+
 Supported automatic overload results are enabled by default in `ConfigOptions`
 and `Program`, including CLI, language-server and background-worker analysis.
 There is no new public project, command-line or editor setting. The internal

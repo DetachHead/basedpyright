@@ -17,13 +17,11 @@ docs/type-server.md
 docs/development/internals.md
 docs/getting_started/**/*.md
 docs/usage/**/*.md
-docs/evaluation-traces.md
+docs/slop/**/*.md
 docs/mypy-primer-analysis.md
-docs/overload-resolution-numpy.md
 docs/pr-review-agents.md
 docs/refactor-retrospective.md
 docs/type-evaluator-architecture.md
-docs/requirement-first-validation.md
 **/src/**/*.md
 .github/agents/**/*.md
 .github/plans/**/*.md

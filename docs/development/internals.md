@@ -43,4 +43,4 @@ The [checker](https://github.com/microsoft/pyright/blob/main/packages/pyright-in
 
 ## Type Evaluation Walkthroughs
 
-See [Overload Resolution and the NumPy Array Case](overload-resolution-numpy.md) for a detailed explanation of overloaded calls, callable compatibility, constraint inference, and requirement-first recursive protocol rejection.
+See [Overload Resolution and the NumPy Array Case](../slop/overload-resolution-numpy.md) for a detailed explanation of overloaded calls, callable compatibility, constraint inference, and requirement-first recursive protocol rejection.

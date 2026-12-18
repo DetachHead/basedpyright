@@ -1,5 +1,9 @@
 # Overload Resolution and the NumPy Array Case
 
+!!! danger "Clankerslop warning"
+
+    This documentation comes from upstream, is probably completely AI generated and not worth reading.
+
 This document explains how Pyright checks overloaded calls and why the expression
 below can trigger expensive inference even though its final result is broad:
 
