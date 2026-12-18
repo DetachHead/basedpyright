@@ -136,7 +136,6 @@
     "workbench.editor.revealIfOpen": true,
     // https://github.com/microsoft/vscode-python/issues/25467
     "python.terminal.shellIntegration.enabled": false,
-    "eslint.useFlatConfig": false,
     "npm.scriptRunner": "pnpm",
     "npm.packageManager": "pnpm"
 }

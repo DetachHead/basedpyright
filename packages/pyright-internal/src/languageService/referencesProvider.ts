@@ -612,7 +612,7 @@ export class ReferencesProvider {
             return undefined;
         }
 
-        const offset = convertPositionToOffset(position, parseResults.tokenizerOutput.lines);
+        const offset = convertPositionToOffset(position, parseResults.parserOutput.lines);
         if (offset === undefined) {
             return undefined;
         }

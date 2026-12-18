@@ -7,6 +7,8 @@ docstubs
 site
 
 *.json
+.github/workflows/*.lock.yml
+docs/typecheck-benchmark/history/**
 
 # ignore markdown files that we haven't really touched to avoid unnecessary upstream conflicts
 docs/configuration/*.md
@@ -15,8 +17,15 @@ docs/type-server.md
 docs/development/internals.md
 docs/getting_started/**/*.md
 docs/usage/**/*.md
+docs/slop/**/*.md
+docs/mypy-primer-analysis.md
+docs/pr-review-agents.md
+docs/refactor-retrospective.md
+docs/type-evaluator-architecture.md
+**/src/**/*.md
 .github/agents/**/*.md
 .github/plans/**/*.md
+.github/skills/**/*.md
 .github/copilot-instructions.md
 architecture/**/*
 build/py_latest/upstream/**/*
