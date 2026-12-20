@@ -253,35 +253,35 @@ ignore = [
     # rules i disabled because i don't like them:
     "EM",                                  # flake8-errmsg
     "FIX",                                 # flake8-fixme
-    "too-many-arguments",
+    "too-many-parameters",
     "too-many-branches",
     "too-many-statements",
     "magic-value-comparison",
     "sys-exit-alias",
-    "redefined-loop-name",
+    "redefined-for-or-with-target",
     "too-many-return-statements",
     "global-statement",
     "type-name-incorrect-variance",
-    "raise-vanilla-class",
-    "raise-vanilla-args",
+    "raise-exception-or-base-exception",
+    "raise-exception-with-message",
     "D10",
-    "incorrect-blank-line-before-class",
-    "missing-blank-line-after-summary",
-    "multi-line-summary-first-line",
-    "missing-trailing-period",
-    "non-imperative-mood",
-    "first-word-uncapitalized",
+    "incorrect-blank-line-before-class-docstring",
+    "incorrect-blank-line-after-docstring-summary",
+    "multiline-docstring-summary-on-separate-line",
+    "docstring-summary-without-period",
+    "non-imperative-docstring-summary",
+    "docstring-starts-with-lowercase-letter",
     "docstring-starts-with-this",
-    "non-capitalized-section-name",
-    "missing-new-line-after-section-name",
-    "missing-terminal-punctuation",
+    "incorrectly-capitalized-docstring-section-name",
+    "missing-newline-after-docstring-section-name",
+    "docstring-summary-without-terminal-punctuation",
     "pytest-incorrect-pytest-import",      # only for bad linters that can't check the qualname
     "missing-todo-author",
     "missing-copyright-notice",
     "complex-structure",
-    "docstring-missing-yields",
-    "docstring-missing-returns",
-    "runtime-cast-value",                  # quoted types look disgusting
+    "missing-docstring-yields-section",
+    "missing-docstring-returns-section",
+    "cast-with-unquoted-type",                  # quoted types look disgusting
 ]
 
 [tool.ruff.lint.pycodestyle]
@@ -291,7 +291,7 @@ ignore-overlong-task-comments = true
 "*.pyi" = [
     # we don't control names in 3rd party modules
     "builtin-variable-shadowing",
-    "builtin-argument-shadowing",
+    "builtin-parameter-shadowing",
     "N",
 ]
 "{tests,build}/**/*.py" = [
