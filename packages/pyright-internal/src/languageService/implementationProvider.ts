@@ -140,7 +140,7 @@ export class ImplementationProvider {
             this._forEachSubClass(
                 declaration.node,
                 (foundNode, foundClass, uri, parseRes) => {
-                    this._addResult(foundNode, foundNode.d.name.d.token, uri, parseRes);
+                    this._addResult(foundNode, foundNode.d.name.d, uri, parseRes);
                 },
                 this._program.evaluator,
                 invokedFromUserFile

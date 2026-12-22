@@ -116,8 +116,8 @@ export function createDocRangeDefault(fileUri: Uri, range: TextRange, parseResul
     return {
         uri: fileUri,
         range: {
-            start: convertOffsetToPosition(range.start, parseResults.tokenizerOutput.lines),
-            end: convertOffsetToPosition(TextRange.getEnd(range), parseResults.tokenizerOutput.lines),
+            start: convertOffsetToPosition(range.start, parseResults.parserOutput.lines),
+            end: convertOffsetToPosition(TextRange.getEnd(range), parseResults.parserOutput.lines),
         },
     };
 }

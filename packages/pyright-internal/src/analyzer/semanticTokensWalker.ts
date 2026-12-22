@@ -255,6 +255,10 @@ export class SemanticTokensWalker extends ParseTreeWalker {
             case TypeCategory.Overloaded:
                 this._visitFunctionWithType(node, OverloadedType.getOverloads(type)[0], declarations);
                 return;
+            case TypeCategory.OverloadResult:
+                // no idea what this is, and the documentation for it is just a massive wall of clankerbabble: https://microsoft.github.io/pyright/#/overloadResultExperiment
+                // so i'm just ignoring it for now.
+                return;
             case TypeCategory.Module:
                 this._addItemForNameNode(node, SemanticTokenTypes.namespace, []);
                 return;
@@ -775,7 +779,7 @@ export class SemanticTokensWalker extends ParseTreeWalker {
     }
 
     private _addItemForNameNode = (node: NameNode, type: TokenTypes, modifiers: TokenModifiers[]) =>
-        this._addItem(node.d.token.start, node.d.token.length, type, modifiers);
+        this._addItem(node.d.start, node.d.length, type, modifiers);
 
     private _addItem(start: number, length: number, type: TokenTypes, modifiers: TokenModifiers[]) {
         this.items.push({ type, modifiers, start, length });

@@ -65,6 +65,8 @@ const esmModules = ['pyright-to-gitlab-ci'];
 
 module.exports = {
     testEnvironment: 'node',
+    // Avoid cross-context lookups for Math.imul in the string fingerprinting hot path.
+    sandboxInjectedGlobals: ['Math'],
     roots: ['<rootDir>/src/tests'],
     transform,
     // https://github.com/jestjs/jest/issues/12984#issuecomment-1198204906

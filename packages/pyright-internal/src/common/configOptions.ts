@@ -1378,6 +1378,10 @@ export class ConfigOptions {
     // within those directories are included.
     exclude: FileSpec[] = [];
 
+    // Whether to apply built-in excludes and virtual-environment auto-detection.
+    // Defaults to true when unspecified.
+    useDefaultExcludes?: boolean | undefined;
+
     // Automatically detect virtual environment folders and exclude them.
     // This property is for internal use and not exposed externally
     // as a config setting. It mirrors the `useDefaultExcludes` setting
@@ -1427,6 +1431,13 @@ export class ConfigOptions {
 
     // Minimum threshold for type eval logging
     typeEvaluationTimeThreshold = 50;
+
+    // Maximum code complexity for type evaluation
+    // The following number is chosen somewhat arbitrarily. We need to cut
+    // off code flow analysis at some point for code flow graphs that are too
+    // complex. Otherwise we risk overflowing the stack or incurring extremely
+    // long analysis times. This number has been tuned empirically.
+    maxCodeComplexity = 768;
 
     // Was this config initialized from JSON (pyrightconfig/pyproject)?
     initializedFromJson = false;
@@ -1481,6 +1492,9 @@ export class ConfigOptions {
 
     // Run additional analysis as part of test cases?
     internalTestMode?: boolean | undefined;
+
+    // Internal baseline escape hatch; intentionally not read from project configuration.
+    experimentalOverloadResults?: boolean = true;
 
     // Run program in index generation mode.
     indexGenerationMode?: boolean | undefined;
@@ -1633,6 +1647,14 @@ export class ConfigOptions {
                         }
                     });
                 }
+            }
+        }
+
+        if (configObj.useDefaultExcludes !== undefined) {
+            if (typeof configObj.useDefaultExcludes === 'boolean') {
+                this.useDefaultExcludes = configObj.useDefaultExcludes;
+            } else {
+                console.error(`Config "useDefaultExcludes" entry must be true or false.`);
             }
         }
 
@@ -1871,6 +1893,15 @@ export class ConfigOptions {
                 console.error(`Config "typeEvaluationTimeThreshold" field must be a number.`);
             } else {
                 this.typeEvaluationTimeThreshold = configObj.typeEvaluationTimeThreshold;
+            }
+        }
+
+        // Read the "maxCodeComplexity" setting.
+        if (configObj.maxCodeComplexity !== undefined) {
+            if (!Number.isInteger(configObj.maxCodeComplexity) || configObj.maxCodeComplexity < 768) {
+                console.error(`Config "maxCodeComplexity" field must be an integer greater than or equal to 768.`);
+            } else {
+                this.maxCodeComplexity = configObj.maxCodeComplexity;
             }
         }
 

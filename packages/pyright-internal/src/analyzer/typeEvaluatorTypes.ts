@@ -17,6 +17,7 @@ import { TextRange } from '../common/textRange';
 import {
     ArgCategory,
     ArgumentNode,
+    AssignmentNode,
     CallNode,
     CaseNode,
     ClassNode,
@@ -47,7 +48,6 @@ import {
     FunctionParam,
     FunctionType,
     OverloadedType,
-    ParamSpecType,
     TupleTypeArg,
     Type,
     TypeCondition,
@@ -57,10 +57,9 @@ import {
 } from './types';
 import { ApplyTypeVarOptions, ClassMember, InferenceContext, MemberAccessFlags } from './typeUtils';
 import { DeprecatedForm } from './deprecatedSymbols';
+import { MatchArgsToParamsResult } from './typeEvaluator/internals';
 
-// Maximum number of unioned subtypes for an inferred type (e.g.
-// a list) before the type is considered an "Any".
-export const maxSubtypesForInferredType = 64;
+export { maxSubtypesForInferredType } from './types';
 
 // In certain loops, it's possible to construct arbitrarily-deep containers
 // (tuples, lists, sets, or dicts) which can lead to infinite type analysis.
@@ -305,6 +304,36 @@ export interface TypeResult<T extends Type = Type> {
 
 export interface TypeResultWithNode extends TypeResult {
     node: ParseNode;
+}
+
+export type EvaluationOperationRequest =
+    | { kind: 'query'; node: ExpressionNode }
+    | { kind: 'expression'; node: ExpressionNode; flags: EvalFlags; context?: InferenceContext }
+    | { kind: 'statement'; node: AssignmentNode; evaluate: () => void };
+
+// Installed once by the owning evaluator; valid only during that evaluator's lifetime.
+export interface EvaluationCacheIsolation {
+    // Isolate the registered root's runtime, expected, TypeForm, and speculative caches.
+    // Always restore on failure/cancellation. Retain successful non-speculative entries
+    // only when requested. Native speculative scopes must be disjoint; return inference
+    // is forbidden. Unowned entries and their diagnostics remain ordinary evaluator work.
+    // The controller owns diagnostic capture/publication, not this cache transaction.
+    isolate(root: ParseNode, callback: () => TypeResult, retain?: boolean): TypeResult;
+
+    // Evict only the registered root's entries, outside speculation and return inference.
+    evict(root: ParseNode): void;
+}
+
+// Shared production boundary between evaluator caches and whole-operation control.
+export interface EvaluationOperationController {
+    // Each bounded root owns an exact, stable set of node IDs during an operation.
+    readonly roots: ReadonlyMap<ParseNode, ReadonlySet<number>>;
+    installCacheIsolation(isolation: EvaluationCacheIsolation): void;
+    route?(request: EvaluationOperationRequest): { result?: TypeResult } | undefined;
+    dispatch(node: ExpressionNode, flags: EvalFlags, context?: InferenceContext): TypeResult | undefined;
+    project(node: ExpressionNode, result: TypeResult): TypeResult;
+    beforeCall(node: CallNode): void;
+    dispose?(): void;
 }
 
 export type AccessMethod = 'get' | 'set' | 'del';
@@ -657,34 +686,15 @@ export const enum AssignTypeFlags {
     // disallow additional named arguments if it does not have extraItems?
     DisallowExtraKwargsForTd = 1 << 17,
 
+    // Reject a cyclic TypeVar lower bound even when no constraint tracker
+    // records it. Overload consistency validation uses this when comparing
+    // return types.
+    RejectCyclicLowerBound = 1 << 18,
+
     /** If this flag is enabled, inheriting from Any
      * `class Foo(Any):`
      * doesn't allow you to be assigned to another type. */
     DisallowSrcDerivedFromAny = 1 << 23,
-}
-
-export interface MatchArgsToParamsResult {
-    overload: FunctionType;
-    overloadIndex: number;
-
-    argumentErrors: boolean;
-    isTypeIncomplete: boolean;
-    argParams: ValidateArgTypeParams[];
-    activeParam?: FunctionParam | undefined;
-    paramSpecTarget?: ParamSpecType | undefined;
-    paramSpecArgList?: Arg[] | undefined;
-
-    // Was there an unpacked argument of unknown length?
-    unpackedArgOfUnknownLength?: boolean;
-
-    // Did that unpacked argument map to a variadic parameter?
-    unpackedArgMapsToVariadic?: boolean;
-
-    // A score that indicates how well the overload matches with
-    // supplied arguments. Used to pick the "best" for purposes
-    // of error reporting when no matches are found. The higher
-    // the score, the worse the match.
-    argumentMatchScore: number;
 }
 
 export interface MatchCallArgsToParams {
@@ -742,6 +752,7 @@ export interface TypeEvaluator {
 
     isNodeReachable: (node: ParseNode, sourceNode?: ParseNode | undefined) => boolean;
     isAfterNodeReachable: (node: ParseNode) => boolean;
+    isKeyPresentInTypedDict: (node: IndexNode) => boolean;
     getNodeReachability: (node: ParseNode, sourceNode?: ParseNode | undefined) => Reachability;
     getAfterNodeReachability: (node: ParseNode) => Reachability;
     isNotTypeCheckingBlock: (node: ParseNode) => boolean;
@@ -889,6 +900,7 @@ export interface TypeEvaluator {
     getNoneType: () => Type;
     getUnionClassType(): Type;
     getTypeClassType(): ClassType | undefined;
+    getFunctionClassType(type: FunctionType | OverloadedType): ClassType | undefined;
     getTypingType: (node: ParseNode, symbolName: string) => Type | undefined;
     getTypeCheckerInternalsType: (node: ParseNode, symbolName: string) => Type | undefined;
     inferReturnTypeIfNecessary: (type: Type) => void;
@@ -935,6 +947,8 @@ export interface TypeEvaluator {
     ) => T;
     isSpeculativeModeInUse: (node: ParseNode | undefined) => boolean;
     setTypeResultForNode: (node: ParseNode, typeResult: TypeResult, flags?: EvalFlags) => void;
+
+    getMaxCodeComplexity: () => number;
 
     checkForCancellation: () => void;
     printControlFlowGraph: (

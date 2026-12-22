@@ -218,6 +218,7 @@ export abstract class LanguageServerBase implements LanguageServerInterface, Dis
     private _workspaceDiagnosticsReporter: ResultProgressReporter<WorkspaceDiagnosticReportPartialResult> | undefined;
     private _workspaceDiagnosticsProgressReporter: ProgressReporter | undefined;
     private _workspaceDiagnosticsResolve: ((value: WorkspaceDiagnosticReport) => void) | undefined;
+    private _workspaceDiagnosticsCancellationDisposable: Disposable | undefined;
     protected isDisposed = false;
 
     protected client: ClientCapabilities = {
@@ -435,9 +436,8 @@ export abstract class LanguageServerBase implements LanguageServerInterface, Dis
             this.dynamicFeatures.update(serverSettings);
 
             // If the workspace mode has changed, we may need to resolve the workspace diagnostics promise.
-            if (serverSettings.openFilesOnly && this._workspaceDiagnosticsResolve) {
-                this._workspaceDiagnosticsResolve({ items: [] });
-                this._workspaceDiagnosticsResolve = undefined;
+            if (serverSettings.openFilesOnly) {
+                this._completeWorkspaceDiagnostics();
             }
 
             // Then use the updated settings to restart the service.
@@ -1299,7 +1299,13 @@ export abstract class LanguageServerBase implements LanguageServerInterface, Dis
         }
 
         return workspace.service.run((program) => {
-            return new CallHierarchyProvider(program, uri, params.item.range.start, token, this).getIncomingCalls();
+            return new CallHierarchyProvider(
+                program,
+                uri,
+                params.item.selectionRange.start,
+                token,
+                this
+            ).getIncomingCalls();
         }, token);
     }
 
@@ -1315,7 +1321,13 @@ export abstract class LanguageServerBase implements LanguageServerInterface, Dis
         }
 
         return workspace.service.run((program) => {
-            return new CallHierarchyProvider(program, uri, params.item.range.start, token, this).getOutgoingCalls();
+            return new CallHierarchyProvider(
+                program,
+                uri,
+                params.item.selectionRange.start,
+                token,
+                this
+            ).getOutgoingCalls();
         }, token);
     }
 
@@ -1645,9 +1657,12 @@ export abstract class LanguageServerBase implements LanguageServerInterface, Dis
         workDoneProgress: WorkDoneProgressReporter,
         resultReporter?: ResultProgressReporter<WorkspaceDiagnosticReportPartialResult>
     ) {
+        if (token.isCancellationRequested) {
+            return { items: [] };
+        }
+
         // Resolve any pending workspace diagnostics. We only allow one at a time.
-        this._workspaceDiagnosticsResolve?.({ items: [] });
-        this._workspaceDiagnosticsResolve = undefined;
+        this._completeWorkspaceDiagnostics();
 
         // Save the progress reporters and force a refresh of analysis.
         this._workspaceDiagnosticsProgressReporter = !isNullProgressReporter(workDoneProgress)
@@ -1658,13 +1673,20 @@ export abstract class LanguageServerBase implements LanguageServerInterface, Dis
             workspace.service.invalidateAndScheduleReanalysis(InvalidatedReason.Reanalyzed);
         });
 
-        return new Promise<WorkspaceDiagnosticReport>((resolve, reject) => {
-            // We never resolve as this should be a continually occurring process. Scheduling analysis
-            // should cause a new workspace diagnostic to be generated.
-
-            // Save the resolve callback to be used during shutdown so that tests don't crash
-            // on the unresolved promise for the workspace diagnostics.
+        return new Promise<WorkspaceDiagnosticReport>((resolve) => {
+            // Keep the request active until cancellation, replacement, configuration change, or shutdown.
             this._workspaceDiagnosticsResolve = resolve;
+            const cancellationDisposable = token.onCancellationRequested(() => {
+                this._completeWorkspaceDiagnostics(resolve);
+            });
+            if (this._workspaceDiagnosticsResolve === resolve) {
+                this._workspaceDiagnosticsCancellationDisposable = cancellationDisposable;
+                if (token.isCancellationRequested) {
+                    this._completeWorkspaceDiagnostics(resolve);
+                }
+            } else {
+                cancellationDisposable.dispose();
+            }
         });
     }
 
@@ -1836,7 +1858,7 @@ export abstract class LanguageServerBase implements LanguageServerInterface, Dis
 
     protected onShutdown(token: CancellationToken) {
         // Shutdown remaining workspaces.
-        this._workspaceDiagnosticsResolve?.({ items: [] });
+        this._completeWorkspaceDiagnostics();
         this.workspaceFactory.clear();
 
         // Stop tracking all open files.
@@ -2071,6 +2093,9 @@ export abstract class LanguageServerBase implements LanguageServerInterface, Dis
             source: CancelAfter(this.serviceProvider.cancellationProvider(), token, serverInitiatedReporter.token),
         };
     }
+    protected getWorkspaceDiagnosticVersion(version: number | undefined): number | null {
+        return version || null;
+    }
 
     protected async sendDiagnostics(
         fs: FileSystem,
@@ -2087,7 +2112,7 @@ export abstract class LanguageServerBase implements LanguageServerInterface, Dis
                     {
                         ...convertedDiagnostics,
                         kind: 'full',
-                        version: convertedDiagnostics.version || null,
+                        version: this.getWorkspaceDiagnosticVersion(convertedDiagnostics.version),
                         items: convertedDiagnostics.diagnostics,
                     },
                 ],
@@ -2129,6 +2154,22 @@ export abstract class LanguageServerBase implements LanguageServerInterface, Dis
             return result;
         }
         return result.withFragment(cellIndex.toString());
+    }
+
+    private _completeWorkspaceDiagnostics(
+        expectedResolve: ((value: WorkspaceDiagnosticReport) => void) | undefined = this._workspaceDiagnosticsResolve
+    ) {
+        if (!expectedResolve || this._workspaceDiagnosticsResolve !== expectedResolve) {
+            return;
+        }
+
+        this._workspaceDiagnosticsResolve = undefined;
+        this._workspaceDiagnosticsCancellationDisposable?.dispose();
+        this._workspaceDiagnosticsCancellationDisposable = undefined;
+        this._workspaceDiagnosticsReporter = undefined;
+        this._workspaceDiagnosticsProgressReporter?.end();
+        this._workspaceDiagnosticsProgressReporter = undefined;
+        expectedResolve({ items: [] });
     }
 
     /**

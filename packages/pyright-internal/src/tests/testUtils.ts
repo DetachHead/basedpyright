@@ -13,6 +13,7 @@ import * as path from 'path';
 
 import * as AnalyzerNodeInfo from '../analyzer/analyzerNodeInfo';
 import { ImportResolver } from '../analyzer/importResolver';
+import { ExperimentalOverloadResultOptions } from '../analyzer/overloadResultController';
 import { Program } from '../analyzer/program';
 import { Scope } from '../analyzer/scope';
 import { NameTypeWalker } from '../analyzer/testWalker';
@@ -60,6 +61,11 @@ export interface FileAnalysisResult {
     warnings: Diagnostic[];
     infos: Diagnostic[];
     hints: Diagnostic[];
+}
+
+export interface SampleAnalysisObserver {
+    overloadResults?: ExperimentalOverloadResultOptions;
+    onComplete: (program: Program, fileUris: Uri[], configOptions: ConfigOptions) => void;
 }
 
 export function resolveSampleFilePath(fileName: string): string {
@@ -111,7 +117,8 @@ type ConfigOptionsArg = ConfigOptions | ((serviceProvider: ServiceProvider) => C
 
 const createProgram = (
     configOptions: ConfigOptionsArg = new ConfigOptions(Uri.empty()),
-    console?: ConsoleInterface
+    console?: ConsoleInterface,
+    observer?: SampleAnalysisObserver
 ) => {
     const tempFile = new RealTempFile();
     const fs = createFromRealFileSystem(tempFile);
@@ -123,15 +130,25 @@ const createProgram = (
     configOptions.internalTestMode = true;
     const importResolver = new ImportResolver(serviceProvider, configOptions, new FullAccessHost(serviceProvider));
 
-    return new Program(importResolver, configOptions, serviceProvider);
+    return new Program(
+        importResolver,
+        configOptions,
+        serviceProvider,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        observer?.overloadResults
+    );
 };
 
 export function typeAnalyzeSampleFiles(
     fileNames: string[],
     configOptions: ConfigOptionsArg = new ConfigOptions(Uri.empty()),
-    console?: ConsoleInterface
+    console?: ConsoleInterface,
+    observer?: SampleAnalysisObserver
 ): FileAnalysisResult[] {
-    const program = createProgram(configOptions, console);
+    const program = createProgram(configOptions, console, observer);
     const fileUris = fileNames.map((name) => UriEx.file(resolveSampleFilePath(name)));
     program.setTrackedFiles(fileUris);
 
@@ -143,12 +160,14 @@ export function typeAnalyzeSampleFiles(
         nameTypeWalker.walk(parserOutput.parseTree);
     });
 
-    const results = getAnalysisResults(program, fileUris, program.configOptions);
-
-    program.dispose();
-    program.serviceProvider.dispose();
-
-    return results;
+    try {
+        const results = getAnalysisResults(program, fileUris, program.configOptions);
+        observer?.onComplete(program, fileUris, program.configOptions);
+        return results;
+    } finally {
+        program.dispose();
+        program.serviceProvider.dispose();
+    }
 }
 
 export const semanticTokenizeSampleFile = (fileName: string): SemanticTokenItem[] => {
