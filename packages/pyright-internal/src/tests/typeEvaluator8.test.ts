@@ -1000,25 +1000,25 @@ test('UnusedVariable2', () => {
     const configOptions = new ConfigOptions(Uri.empty());
     const sampleLines = TestUtils.readSampleFile('unusedVariable2.py').split(/\r?\n/);
 
-    const validateUnusedNames = (analysisResults: TestUtils.FileAnalysisResult[]) => {
+    const validateHintNames = (analysisResults: TestUtils.FileAnalysisResult[], expectedNames: string[]) => {
         const unusedNames = analysisResults[0].hints.map((diagnostic) => {
             assert.strictEqual(diagnostic.range.start.line, diagnostic.range.end.line);
             const line = sampleLines[diagnostic.range.start.line];
             return line.slice(diagnostic.range.start.character, diagnostic.range.end.character);
         });
 
-        assert.deepStrictEqual(unusedNames, ['arg', 'regular']);
+        assert.deepStrictEqual(unusedNames, expectedNames);
     };
 
-    configOptions.diagnosticRuleSet.reportUnusedVariable = 'none';
+    configOptions.diagnosticRuleSet.reportUnusedVariable = 'hint';
     const analysisResults1 = TestUtils.typeAnalyzeSampleFiles(['unusedVariable2.py'], configOptions);
     TestUtils.validateResults(analysisResults1, 0, 0, 0, 2);
-    validateUnusedNames(analysisResults1);
+    validateHintNames(analysisResults1, ['arg', 'regular']);
 
     configOptions.diagnosticRuleSet.reportUnusedVariable = 'error';
     const analysisResults2 = TestUtils.typeAnalyzeSampleFiles(['unusedVariable2.py'], configOptions);
-    TestUtils.validateResults(analysisResults2, 1, 0, 0, 2);
-    validateUnusedNames(analysisResults2);
+    TestUtils.validateResults(analysisResults2, 1, 0, 0, 1);
+    validateHintNames(analysisResults2, ['arg']);
 });
 
 test('Descriptor1', () => {
