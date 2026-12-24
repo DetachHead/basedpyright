@@ -1,5 +1,8 @@
 <h1><img src="https://docs.basedpyright.com/latest/img/readme_logo.png"> basedpyright</h1>
 
+> [!IMPORTANT]
+> basedpyright is now in maintenance mode. No new features will be added and no new pyright releases will be merged. You can read more about the decision [here](https://detachhead.codeberg.page/workproperly/blog/2026/11/24/the-state-of-python-type-checking-and-the-future-of-basedpyright/).
+
 <!-- --8<-- [start:header] -->
 
 [![pypi](https://img.shields.io/pypi/dm/basedpyright?logo=pypi&color=3775A9)](https://pypi.org/project/basedpyright/)
