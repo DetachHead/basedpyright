@@ -363,8 +363,8 @@ export class AnalyzerService {
         // Open the file. Notebook cells are always tracked as they aren't 3rd party library files.
         // This is how it's worked in the past since each notebook used to have its own
         // workspace and the workspace include setting marked all cells as tracked.
-        // Untitled files also exist only in memory and should be treated as virtual.
-        const isVirtual = ipythonMode !== IPythonMode.None || uri.isUntitled();
+        // Untitled and `git:` diff files also exist only in memory and should be treated as virtual.
+        const isVirtual = ipythonMode !== IPythonMode.None || uri.isUntitled() || uri.scheme === 'git';
         this._backgroundAnalysisProgram.setFileOpened(uri, version, contents, {
             isVirtual,
             ipythonMode: ipythonMode ?? IPythonMode.None,

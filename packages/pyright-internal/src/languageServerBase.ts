@@ -1568,7 +1568,7 @@ export abstract class LanguageServerBase implements LanguageServerInterface, Dis
             resultId: sourceFile?.getDiagnosticVersion()?.toString(),
             items: [],
         };
-        if (!canNavigateToFile(workspace.service.fs, uri) || token.isCancellationRequested) {
+        if (uri.scheme === 'git' || !canNavigateToFile(workspace.service.fs, uri) || token.isCancellationRequested) {
             return result;
         }
 

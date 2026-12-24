@@ -400,7 +400,7 @@ export class WorkspaceFactory implements IWorkspaceFactory {
             regularWorkspaces.every(
                 (w) =>
                     w.rootUri.scheme === regularWorkspaces[0].rootUri.scheme &&
-                    (w.rootUri.scheme === uri.scheme || uri.isUntitled()) &&
+                    (w.rootUri.scheme === uri.scheme || uri.isUntitled() || uri.scheme === 'git') &&
                     w.rootUri.equals(regularWorkspaces[0].rootUri)
             )
         ) {
