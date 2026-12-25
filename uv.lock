@@ -105,7 +105,7 @@ requires-dist = [{ name = "nodejs-wheel-binaries", specifier = ">=20.13.1" }]
 dev = [
     { name = "lsp-devtools", specifier = ">=0.2.3" },
     { name = "mike", git = "https://github.com/squidfunk/mike.git" },
-    { name = "nodejs-wheel", specifier = ">=24.14.1,<25" },
+    { name = "nodejs-wheel", specifier = ">=24.14.1" },
     { name = "pdm-backend", specifier = ">=2.3.0" },
     { name = "pylint", specifier = ">=3.0.0a7" },
     { name = "pytest", specifier = ">=8.2.2" },
