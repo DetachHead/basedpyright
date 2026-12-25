@@ -45,6 +45,7 @@ lochelper = ["rich>=13.0", "textual>=0.70.0"]
 [build-system]
 build-backend = "pdm.backend"
 requires = [
+    "nodejs-wheel>=24.14.1",
     "pdm-backend>=2.3.0",
     # used in pdm_build.py:
     "typing_extensions>=4.12.2",
@@ -251,8 +252,8 @@ ignore = [
     "non-pep604-annotation-union",               # covered by basedpyright deprecateTypingAliases
 
     # rules i disabled because i don't like them:
-    "EM",                                  # flake8-errmsg
-    "FIX",                                 # flake8-fixme
+    "EM",                                             # flake8-errmsg
+    "FIX",                                            # flake8-fixme
     "too-many-parameters",
     "too-many-branches",
     "too-many-statements",
@@ -275,13 +276,13 @@ ignore = [
     "incorrectly-capitalized-docstring-section-name",
     "missing-newline-after-docstring-section-name",
     "docstring-summary-without-terminal-punctuation",
-    "pytest-incorrect-pytest-import",      # only for bad linters that can't check the qualname
+    "pytest-incorrect-pytest-import",                 # only for bad linters that can't check the qualname
     "missing-todo-author",
     "missing-copyright-notice",
     "complex-structure",
     "missing-docstring-yields-section",
     "missing-docstring-returns-section",
-    "cast-with-unquoted-type",                  # quoted types look disgusting
+    "cast-with-unquoted-type",                        # quoted types look disgusting
 ]
 
 [tool.ruff.lint.pycodestyle]
